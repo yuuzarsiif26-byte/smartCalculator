@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F1EFE8">
+  <meta name="description" content="Numera is a fast, thoughtful calculator with natural percentages, scientific functions, live results, and a local history tape.">
+  <title>Numera — Smart Calculator</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    // Set the theme before paint to avoid a flash.
+    (function () {
+      try {
+        var saved = localStorage.getItem('numera:theme');
+        var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      } catch (error) {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css">
+  <script src="engine.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <span class="ambient__orb ambient__orb--lime"></span>
+    <span class="ambient__orb ambient__orb--peach"></span>
+  </div>
+
+  <div class="app">
+    <h1 class="visually-hidden">Numera smart calculator</h1>
+    <noscript>
+      <p class="noscript-note">Enable JavaScript to use Numera’s calculator.</p>
+    </noscript>
+
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Numera home">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <rect width="40" height="40" rx="12.5" fill="currentColor"/>
+            <path d="M12.25 15.5h15.5M12.25 24.5h15.5" stroke="#C9F25A" stroke-width="3.4" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand__copy">
+          <span class="brand__name">numera</span>
+          <span class="brand__tag">smart calculator</span>
+        </span>
+      </a>
+
+      <div class="topbar__actions">
+        <span class="privacy-note">
+          <span class="privacy-note__dot" aria-hidden="true"></span>
+          Stays on this device
+        </span>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" title="Switch theme">
+          <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/>
+            <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+          <svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20 14.2A8.3 8.3 0 0 1 9.8 4a8.4 8.4 0 1 0 10.2 10.2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="calculator" aria-label="Calculator">
+        <div class="display" id="display">
+          <div class="display__top">
+            <div class="display__badges">
+              <button class="mode-chip" id="angleToggle" type="button" aria-label="Angle mode: degrees. Switch to radians." title="Switch angle mode">
+                <span class="mode-chip__dot" aria-hidden="true"></span>
+                <span id="angleLabel">DEG</span>
+              </button>
+              <span class="memory-flag" id="memoryFlag" title="A value is saved in memory" hidden>M</span>
+            </div>
+            <div class="display__tools">
+              <button class="display-tool" id="copyResult" type="button" aria-label="Copy result" title="Copy result">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="8.5" y="8.5" width="11" height="11" rx="2.5" stroke="currentColor" stroke-width="1.7"/>
+                  <path d="M15.5 5.5v-.2A2.3 2.3 0 0 0 13.2 3H6.3A2.3 2.3 0 0 0 4 5.3v6.9a2.3 2.3 0 0 0 2.3 2.3h.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                </svg>
+              </button>
+              <button class="display-tool" id="backspace" type="button" aria-label="Delete last character" title="Backspace">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M9.4 5.5h9.1A2.5 2.5 0 0 1 21 8v8a2.5 2.5 0 0 1-2.5 2.5H9.4a2 2 0 0 1-1.5-.7l-4.1-5a2 2 0 0 1 0-2.6l4.1-5a2 2 0 0 1 1.5-.7Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                  <path d="m12 9.5 5 5M17 9.5l-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="display__body">
+            <div class="display__context" id="contextLine"></div>
+            <div class="display__expression" id="expressionLine">
+              <span class="display__expression-text" id="expressionText">0</span><span class="caret" id="caret" aria-hidden="true"></span>
+            </div>
+            <div class="display__preview" id="previewLine" aria-live="polite"></div>
+          </div>
+
+          <div class="display__glow" aria-hidden="true"></div>
+        </div>
+
+        <div class="keypad-head">
+          <button class="sci-toggle" id="sciToggle" type="button" aria-expanded="true" aria-controls="sciPad">
+            <svg class="sci-toggle__spark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 3.5c.5 4.9 2.6 7 7.5 7.5-4.9.5-7 2.6-7.5 7.5-.5-4.9-2.6-7-7.5-7.5 4.9-.5 7-2.6 7.5-7.5Z" fill="currentColor"/>
+            </svg>
+            <span>Scientific</span>
+            <svg class="sci-toggle__chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <span class="keyboard-note"><kbd>Enter</kbd> to solve</span>
+        </div>
+
+        <div class="sci-wrap" id="sciWrap" data-open="true">
+          <div class="sci-inner">
+            <div class="sci-pad" id="sciPad" role="group" aria-label="Scientific functions"></div>
+          </div>
+        </div>
+
+        <div class="basic-pad" id="basicPad" role="group" aria-label="Calculator keypad"></div>
+
+        <div class="keypad-foot">
+          <span><kbd>Esc</kbd> clears</span>
+          <span class="keypad-foot__smart">Tip: type <button type="button" class="inline-example" data-example="20% of 80">20% of 80</button></span>
+        </div>
+      </section>
+
+      <aside class="sidebar" aria-label="History and memory">
+        <section class="history-panel">
+          <header class="panel-head">
+            <div>
+              <p class="eyebrow">On this device</p>
+              <h2 class="panel-title">History</h2>
+            </div>
+            <button class="text-button" id="clearHistory" type="button" disabled>Clear</button>
+          </header>
+
+          <div class="memory-card">
+            <div class="memory-card__top">
+              <span class="memory-card__label">
+                <span class="memory-card__monogram" aria-hidden="true">M</span>
+                Memory
+              </span>
+              <strong class="memory-card__value" id="memoryValue">0</strong>
+            </div>
+            <div class="memory-card__actions">
+              <button type="button" data-memory="clear" title="Clear memory">MC</button>
+              <button type="button" data-memory="recall" title="Recall memory">MR</button>
+              <button type="button" data-memory="add" title="Add current value to memory">M+</button>
+              <button type="button" data-memory="subtract" title="Subtract current value from memory">M−</button>
+            </div>
+          </div>
+
+          <div class="history-list" id="historyList"></div>
+
+          <div class="smart-tip">
+            <div class="smart-tip__title">
+              <span aria-hidden="true">✦</span>
+              Built to think ahead
+            </div>
+            <p>Use percentages in context, skip the ×, or ask for a function outright.</p>
+            <div class="smart-tip__examples">
+              <button type="button" data-example="20% of 80">20% of 80</button>
+              <button type="button" data-example="2(3+4)">2(3+4)</button>
+              <button type="button" data-example="sin 30">sin 30</button>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="page-foot">
+      <span>Numera — for quick, thoughtful math.</span>
+      <span>No accounts. No tracking. Just numbers.</span>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
